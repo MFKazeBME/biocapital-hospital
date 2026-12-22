@@ -1,7 +1,31 @@
 // Edgar Danyael Arellano Hernandez
 // github.com/MFKazeBME
-export const later = (task, delay) => setTimeout(task, delay);
+const fuses = new Set();
+const pulses = new Set();
 
-export const every = (task, period) => setInterval(task, period);
+export function later(task, delay) {
+  const fuse = setTimeout(() => {
+    fuses.delete(fuse);
+    task();
+  }, delay);
+  fuses.add(fuse);
+  return fuse;
+}
 
-export const still = (pulse) => clearInterval(pulse);
+export function every(task, period) {
+  const pulse = setInterval(task, period);
+  pulses.add(pulse);
+  return pulse;
+}
+
+export function still(pulse) {
+  clearInterval(pulse);
+  pulses.delete(pulse);
+}
+
+export function haltClock() {
+  for (const fuse of fuses) clearTimeout(fuse);
+  for (const pulse of pulses) clearInterval(pulse);
+  fuses.clear();
+  pulses.clear();
+}

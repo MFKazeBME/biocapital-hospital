@@ -1,6 +1,7 @@
 // Edgar Danyael Arellano Hernandez
 // github.com/MFKazeBME
 import { PLAYER_COLORS } from './board.js';
+import { haltClock } from './clock.js';
 import { $, esc } from './dom.js';
 import { match, openMatch, pushLog } from './match.js';
 import {
@@ -14,7 +15,7 @@ import {
   rollDice,
   support,
 } from './turns.js';
-import { buildLegend } from './view.js';
+import { buildLegend, closeModal } from './view.js';
 
 const MOVES = {
   roll: rollDice,
@@ -57,6 +58,7 @@ function showScreen(name) {
 }
 
 function startMatch() {
+  haltClock();
   openMatch(
     seats
       .slice(0, seatCount)
@@ -76,6 +78,8 @@ function startMatch() {
 }
 
 function returnToSetup() {
+  haltClock();
+  closeModal();
   showScreen('setup');
 }
 
