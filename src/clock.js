@@ -12,6 +12,11 @@ export function later(task, delay) {
   return fuse;
 }
 
+export function defuse(fuse) {
+  clearTimeout(fuse);
+  fuses.delete(fuse);
+}
+
 export function every(task, period) {
   const pulse = setInterval(task, period);
   pulses.add(pulse);

@@ -1,7 +1,7 @@
 // Edgar Danyael Arellano Hernandez
 // github.com/MFKazeBME
 import { BOARD } from './board.js';
-import { later } from './clock.js';
+import { defuse, later } from './clock.js';
 import { $, esc } from './dom.js';
 import { countOptimal, hasFailure } from './equipment.js';
 import { GLYPH } from './glyphs.js';
@@ -19,6 +19,8 @@ const LEGEND = [
   ['#7f8c8d', 'Normativa'],
   ['#1abc9c', 'Tesorería'],
 ];
+
+let autoContinue = null;
 
 export function renderAll() {
   renderTopbar();
@@ -304,6 +306,7 @@ export function renderActions() {
 }
 
 export function openModal(markup, choices) {
+  defuse(autoContinue);
   $('modal').innerHTML = `${markup.banner}
     <div class="modal-body">
       ${markup.body}
@@ -318,13 +321,12 @@ export function openModal(markup, choices) {
 }
 
 export function closeModal() {
+  defuse(autoContinue);
   $('modalVeil').classList.remove('show');
 }
 
 export function continueAfter(delay, task) {
-  later(() => {
-    if ($('modalVeil').classList.contains('show')) task();
-  }, delay);
+  autoContinue = later(task, delay);
 }
 
 export function showCard(
