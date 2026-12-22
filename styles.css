@@ -71,7 +71,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 24px;
   overflow-y: auto;
 }
@@ -211,6 +211,7 @@ button {
 }
 .pr-input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   color: var(--ink-pure);
@@ -802,7 +803,8 @@ button {
   background: var(--bg-panel);
   border: 1px solid var(--line-strong);
   border-radius: 14px;
-  overflow: hidden;
+  max-height: 100%;
+  overflow-y: auto;
   animation: modalIn 0.25s ease;
 }
 @keyframes modalIn {
@@ -1052,4 +1054,166 @@ button {
 }
 .end-btn:hover {
   background: var(--cyan);
+}
+
+@media (max-width: 900px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+  #game {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .setup-card {
+    padding: 30px 20px;
+  }
+  .setup-title {
+    font-size: 28px;
+  }
+  .setup-sub {
+    letter-spacing: 0.16em;
+  }
+  .pr-input {
+    font-size: 16px;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .tb-name {
+    display: none;
+  }
+  .tb-status {
+    flex: 1;
+    gap: 14px;
+    justify-content: center;
+  }
+  .tb-stat .lbl {
+    letter-spacing: 0.08em;
+  }
+  .tb-phase {
+    padding: 5px 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .gamebody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+  }
+  .right-col {
+    display: contents;
+  }
+  .board-panel {
+    order: 1;
+    padding: 8px;
+  }
+  .board-panel .panel-title {
+    display: none;
+  }
+  .actions-panel {
+    order: 2;
+    padding: 10px 12px;
+  }
+  .actions-panel .panel-title {
+    display: none;
+  }
+  .players-panel {
+    order: 3;
+  }
+  .log-panel {
+    order: 4;
+    flex: none;
+    height: 260px;
+  }
+
+  .board-wrap {
+    flex: none;
+  }
+  #boardSvg {
+    width: min(100%, 50vh);
+    width: min(100%, 50dvh);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .board-legend {
+    margin-top: 4px;
+    font-size: 9px;
+  }
+
+  .dice-zone {
+    margin-bottom: 8px;
+  }
+  .dice {
+    width: 44px;
+    height: 44px;
+  }
+  .dice-info .di-turn {
+    font-size: 10px;
+  }
+  .action-btns {
+    min-height: 52px;
+  }
+  .act-btn {
+    font-size: 13px;
+    padding: 10px 11px;
+  }
+  .act-btn .ab-sub,
+  .act-btn .ab-cost {
+    font-size: 11px;
+  }
+
+  .players-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .pc-area,
+  .pc-idb-lbl,
+  .pc-cpu-badge {
+    font-size: 9.5px;
+  }
+  .pc-meta {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 10.5px;
+  }
+  .log-entry {
+    font-size: 12px;
+  }
+  .log-entry .le-tag {
+    font-size: 9px;
+  }
+
+  .modal-veil {
+    padding: 14px;
+  }
+  .end-card {
+    padding: 28px 20px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .gamebody {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .players-panel,
+  .log-panel {
+    grid-column: 1 / -1;
+  }
+  #boardSvg {
+    width: min(100%, 72vh);
+    width: min(100%, 72dvh);
+  }
 }
