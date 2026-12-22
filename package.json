@@ -1,0 +1,15 @@
+{
+  "name": "biocapital-hospital",
+  "version": "1.0.0",
+  "description": "Digital board game about managing hospital biomedical equipment",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test"
+  },
+  "prettier": {
+    "printWidth": 110,
+    "singleQuote": true
+  }
+}
