@@ -28,10 +28,7 @@ const MOVES = {
   pass: passTurn,
 };
 
-const freshSeats = () =>
-  PLAYER_COLORS.map((color, i) => ({ color, name: `Jugador ${i + 1}`, isCpu: i > 0 }));
-
-let seats = freshSeats();
+const seats = PLAYER_COLORS.map((color, i) => ({ color, name: `Jugador ${i + 1}`, isCpu: i > 0 }));
 let seatCount = 3;
 
 function renderSeats() {
@@ -90,7 +87,6 @@ $('countBtns').addEventListener('click', (event) => {
     .querySelectorAll('.count-btn')
     .forEach((other) => other.classList.toggle('active', other === button));
   seatCount = Number(button.dataset.n);
-  seats = freshSeats();
   renderSeats();
 });
 
