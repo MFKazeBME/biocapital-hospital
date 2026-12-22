@@ -49,8 +49,10 @@ export function rollDice() {
   const player = activePlayer();
   const dice = $('dice');
   let spins = 0;
+  match.turnPhase = 'move';
   dice.classList.add('rolling');
   setPhase('Avanzando');
+  renderActions();
   const spin = every(() => {
     dice.textContent = rollDie();
     spins += 1;
@@ -260,6 +262,7 @@ function settleTurn(player) {
   setPhase('Actualizar IDB');
   refreshIdb(match);
   renderAll();
+  renderActions();
   if (player.idb >= EARLY_WIN) {
     later(() => endGame('early', player), 600);
   } else if (match.globalIDB < COLLAPSE_LINE) {
