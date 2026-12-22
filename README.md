@@ -19,7 +19,9 @@ The match ends after nine shifts or as soon as a player reaches a score of 100. 
 
 The score is the IDB (Índice de Desempeño Biomédico, biomedical performance index). It combines four terms on a 0 to 100 scale:
 
-$$\text{IDB} = 0.30\,B + 0.25\,E + 0.25\,P + 0.20\,I$$
+```math
+\text{IDB} = 0.30\,B + 0.25\,E + 0.25\,P + 0.20\,I
+```
 
 | Term | Measures | Value |
 | --- | --- | --- |
@@ -33,20 +35,17 @@ Cards, crises and achievements then add or subtract points.
 ## Turn cycle
 
 ```mermaid
-flowchart LR
+flowchart TD
   roll[Roll and move] --> tile{Tile}
-  tile -->|Area| manage[Manage or pay for a service]
-  tile -->|Event, opportunity, regulation| card[Draw a card]
-  tile -->|Treasury| income[Collect 4 x IDB]
-  manage --> score[Update IDB]
-  card --> score
-  income --> score
-  score -->|Next player| roll
-  score -->|Last player| wear[Equipment wears down]
-  wear --> shift{Shift 3, 6 or 9}
-  shift -->|Yes| crisis[Global crisis]
-  shift -->|No| roll
+  tile -- Area --> manage[Manage it or pay for a service]
+  tile -- Card --> card[Event, opportunity or regulation]
+  tile -- Treasury --> income[Collect 4 x IDB]
+  manage & card & income --> score[Update the IDB]
+  score -- Next player --> roll
+  score -- Last player --> wear[Equipment wears down]
+  wear -- Shifts 3, 6 and 9 --> crisis[Global crisis]
   crisis --> roll
+  wear -- Other shifts --> roll
 ```
 
 ## Code
