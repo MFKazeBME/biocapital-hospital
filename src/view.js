@@ -207,14 +207,18 @@ function paidMove(player, price, spec) {
 
 function attendMove(player) {
   const equipped = countOptimal(player) > 0;
-  const hint = equipped ? '+1 paciente · gratis' : 'Requiere equipo óptimo';
+  const hint = player.attended
+    ? 'Ya atendiste en este turno'
+    : equipped
+      ? '+1 paciente · gratis'
+      : 'Requiere equipo óptimo';
   return moveButton({
     move: 'attend',
     icon: GLYPH.heart,
     label: 'Atender pacientes',
     hint,
     primary: true,
-    enabled: equipped,
+    enabled: equipped && !player.attended,
   });
 }
 

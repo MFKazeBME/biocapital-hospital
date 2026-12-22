@@ -34,6 +34,7 @@ const DECK_SKIN = {
 
 export function beginTurn() {
   const player = activePlayer();
+  player.attended = false;
   match.turnPhase = 'roll';
   setPhase('Tirar dado');
   $('dice').textContent = '·';

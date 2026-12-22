@@ -665,7 +665,7 @@ button {
   background: var(--bg-elev2);
 }
 .act-btn:disabled {
-  opacity: 0.32;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 .act-wait {

@@ -22,6 +22,7 @@ export function createMatch(seats) {
     equipment: [forgeUnit(), forgeUnit()],
     patients: 0,
     incidents: 0,
+    attended: false,
     idbMod: 0,
     idb: 0,
     idbDelta: 0,
@@ -60,6 +61,8 @@ export function openMatch(seats) {
 export const activePlayer = () => match.players[match.turnIdx];
 
 export function attendPatients(player) {
+  if (player.attended) return false;
+  player.attended = true;
   player.patients += 1;
   return true;
 }
