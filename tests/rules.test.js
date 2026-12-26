@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AREA_TILES, BOARD } from '../src/board.js';
 import { DECK_CRISIS, DECK_EVENTO, DECK_NORMA, DECK_OPORT } from '../src/decks.js';
-import { degradeOne, wearOvernight } from '../src/equipment.js';
+import { degrade, returnLoans, wearOvernight } from '../src/equipment.js';
 import { attendPatients, createMatch } from '../src/match.js';
 import { refreshIdb, scoreIdb } from '../src/scoring.js';
 
@@ -56,12 +56,12 @@ test('attending patients counts once per turn', () => {
 
 test('wear takes healthy units first and then breaks worn ones', () => {
   const player = { equipment: [unit('degradado'), unit('optimo')] };
-  degradeOne(player);
+  degrade(player);
   assert.deepEqual(
     player.equipment.map((item) => item.state),
     ['degradado', 'degradado'],
   );
-  degradeOne(player);
+  degrade(player);
   assert.deepEqual(
     player.equipment.map((item) => item.state),
     ['falla', 'degradado'],
@@ -91,6 +91,96 @@ test('every card leaves a valid player behind', () => {
       assert.ok(player.idb >= 0 && player.idb <= 120, card.code);
     }
   }
+});
+
+const everyMix = ['optimo', 'degradado', 'falla'].flatMap((first) =>
+  ['optimo', 'degradado', 'falla'].map((second) => [first, second]),
+);
+
+const plain = (line) => line.replace(/<[^>]+>/g, '');
+
+const find = (code) =>
+  [...DECK_EVENTO, ...DECK_NORMA, ...DECK_OPORT, ...DECK_CRISIS].find((card) => card.code === code);
+
+function draw(code, states, budget = 500) {
+  const [player] = createMatch(seats).players;
+  player.budget = budget;
+  player.equipment = states.map(unit);
+  const outcome = find(code).effect(player);
+  return { player, outcome, states: player.equipment.map((item) => item.state) };
+}
+
+test('every amount a card applies is written on the card', () => {
+  for (const card of [...DECK_EVENTO, ...DECK_NORMA, ...DECK_OPORT]) {
+    const promised = plain(card.text);
+    for (const states of everyMix) {
+      for (const budget of [0, 500]) {
+        for (const patients of [0, 5]) {
+          const [player] = createMatch(seats).players;
+          Object.assign(player, { budget, patients, equipment: states.map(unit) });
+          const before = { ...player };
+          const { fx } = card.effect(player);
+          const moved = player.budget - before.budget;
+          const scored = player.idbMod - before.idbMod;
+          if (moved) assert.ok(promised.includes(`$${Math.abs(moved)}`), `${card.code} ${fx}`);
+          if (scored) {
+            assert.ok(
+              promised.includes(`${scored > 0 ? '+' : '−'}${Math.abs(scored)} IDB`),
+              `${card.code} ${fx}`,
+            );
+          }
+          assert.equal(/turno/i.test(`${promised} ${fx}`), false, card.code);
+        }
+      }
+    }
+  }
+});
+
+test('a chain failure hits two different units and says so when only one was working', () => {
+  assert.deepEqual(draw('EVT-10', ['optimo', 'optimo']).states, ['degradado', 'degradado']);
+  assert.deepEqual(draw('EVT-10', ['degradado', 'optimo']).states, ['falla', 'degradado']);
+  const alone = draw('EVT-10', ['falla', 'optimo']);
+  assert.deepEqual(alone.states, ['falla', 'degradado']);
+  assert.match(alone.outcome.fx, /^1 equipo/);
+  assert.match(draw('EVT-10', ['falla', 'falla']).outcome.fx, /^Sin equipos/);
+});
+
+test('a power cut only touches an optimal unit', () => {
+  for (const states of everyMix) {
+    const cut = draw('EVT-04', states);
+    const changed = cut.states.filter((state, i) => state !== states[i]);
+    assert.deepEqual(changed, states.includes('optimo') ? ['degradado'] : [], states.join());
+  }
+});
+
+test('a recall takes one working unit out of service', () => {
+  for (const states of everyMix) {
+    const failed = (list) => list.filter((state) => state === 'falla').length;
+    const working = failed(states) < states.length;
+    assert.equal(failed(draw('EVT-01', states).states), failed(states) + (working ? 1 : 0), states.join());
+  }
+});
+
+test('a borrowed unit does not wear for three shifts and then goes back', () => {
+  const { player } = draw('OPO-04', ['optimo', 'optimo']);
+  const borrowed = player.equipment[2];
+  assert.equal(player.equipment.length, 3);
+  for (const returned of [0, 0, 1]) {
+    for (let night = 0; night < 40; night++) wearOvernight(player);
+    assert.equal(borrowed.state, 'optimo');
+    assert.equal(returnLoans(player), returned);
+  }
+  assert.equal(player.equipment.includes(borrowed), false);
+  assert.equal(player.equipment.length, 2);
+});
+
+test('the three crises ask for the same thing and name their price', () => {
+  const terms = DECK_CRISIS.map(({ code, cost, text }) => {
+    const line = plain(text);
+    assert.ok(line.includes(`$${cost} BMU`), code);
+    return line.slice(line.indexOf('Cada jugador')).replace(`$${cost}`, '$');
+  });
+  assert.equal(new Set(terms).size, 1);
 });
 
 test('the board and the decks keep their published size', () => {

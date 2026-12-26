@@ -6,7 +6,7 @@ import { every, later, still } from './clock.js';
 import { decideAreaMove } from './cpu.js';
 import { DECK_CRISIS } from './decks.js';
 import { $, esc } from './dom.js';
-import { addEquip, hasFailure, pickAny, wearOvernight } from './equipment.js';
+import { addEquip, hasFailure, pickOwn, returnLoans, wearOvernight } from './equipment.js';
 import { GLYPH } from './glyphs.js';
 import { activePlayer, attendPatients, match, pushLog } from './match.js';
 import { refreshIdb } from './scoring.js';
@@ -286,6 +286,9 @@ function nextTurn() {
 function closeJornada() {
   match.players.forEach((player) => {
     wearOvernight(player);
+    if (returnLoans(player)) {
+      pushLog('comodato', player.name, 'devolvió el equipo en préstamo a su proveedor', 'gold');
+    }
     if (hasFailure(player)) {
       player.zeroFailStreak = 0;
       return;
@@ -343,7 +346,10 @@ function runCrisis(crisis) {
         ask();
       };
       showCrisis(crisis, decisions, [
-        { label: `${esc(pending.name)}: Aportar ($${crisis.cost})`, pick: answer('pay') },
+        {
+          label: `${esc(pending.name)}: Aportar ${pending.budget >= crisis.cost ? `($${crisis.cost})` : 'un equipo'}`,
+          pick: answer('pay'),
+        },
         {
           label: `${esc(pending.name)}: No aportar (−${crisis.penalty} IDB)`,
           pick: answer('skip'),
@@ -371,7 +377,7 @@ function settleCrisis(crisis, decisions) {
     }
     backers += 1;
     if (player.budget >= crisis.cost) player.budget -= crisis.cost;
-    else pickAny(player).state = 'falla';
+    else pickOwn(player).state = 'falla';
     player.crisisStreak += 1;
     if (player.crisisStreak >= 2 && !player.achievements.includes('Estratega')) {
       player.achievements.push('Estratega');
